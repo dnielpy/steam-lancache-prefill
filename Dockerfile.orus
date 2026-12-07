@@ -1,7 +1,11 @@
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
+COPY global.json Directory.Build.props ./
+COPY LancachePrefill.Common/dotnet/LancachePrefill.Common.csproj LancachePrefill.Common/dotnet/
+COPY SteamPrefill/SteamPrefill.csproj SteamPrefill/
+RUN dotnet restore SteamPrefill/SteamPrefill.csproj -r linux-x64
 COPY . .
-RUN dotnet publish SteamPrefill/SteamPrefill.csproj -c Release -o /publish -r linux-x64 --self-contained true \
+RUN dotnet publish SteamPrefill/SteamPrefill.csproj -c Release -o /publish -r linux-x64 --self-contained true --no-restore \
         -p:PublishSingleFile=true -p:PublishTrimmed=true -nologo
 
 FROM tpill90/steam-lancache-prefill:v3.7.2

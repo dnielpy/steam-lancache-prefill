@@ -47,7 +47,7 @@ namespace SteamPrefill.Handlers
         public static string CacheFilePath(string cacheDirectory, string cacheKey)
         {
 #pragma warning disable CA5351
-            var hash = Convert.ToHexString(MD5.HashData(Encoding.UTF8.GetBytes(cacheKey))).ToLowerInvariant();
+            string hash = HexMate.Convert.ToHexString(MD5.HashData(Encoding.UTF8.GetBytes(cacheKey)), HexFormattingOptions.Lowercase);
 #pragma warning restore CA5351
             return Path.Combine(cacheDirectory, hash[30..], hash[28..30], hash);
         }
