@@ -1,0 +1,9 @@
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+COPY . .
+RUN dotnet publish SteamPrefill/SteamPrefill.csproj -c Release -o /publish -r linux-x64 --self-contained true \
+        -p:PublishSingleFile=true -p:PublishTrimmed=true -nologo
+
+FROM tpill90/steam-lancache-prefill:v3.7.2
+COPY --from=build /publish/SteamPrefill /app/SteamPrefill
+RUN chmod +x /app/SteamPrefill

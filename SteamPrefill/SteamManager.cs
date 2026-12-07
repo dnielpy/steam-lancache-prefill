@@ -220,6 +220,19 @@
                 return;
             }
 
+            var cacheDirectory = CachedChunkFilter.CacheDirectory;
+            if (!_downloadArgs.Force && cacheDirectory != null)
+            {
+                var chunkCount = chunkDownloadQueue.Count;
+                await _ansiConsole.StatusSpinner().StartAsync("Checking which chunks are already cached...", async _ =>
+                {
+                    chunkDownloadQueue = await Task.Run(() => CachedChunkFilter.RemoveCachedChunks(chunkDownloadQueue, cacheDirectory));
+                });
+                var skippedBytes = totalBytes - ByteSize.FromBytes(chunkDownloadQueue.Sum(e => e.CompressedLength));
+                _ansiConsole.LogMarkupLine($"Skipping {LightYellow(chunkCount - chunkDownloadQueue.Count)} chunks ({Magenta(skippedBytes.ToDecimalString())}) already in the cache, " +
+                                           $"{LightYellow(chunkDownloadQueue.Count)} left to download");
+            }
+
             var downloadSuccessful = await _downloadHandler.DownloadQueuedChunksAsync(chunkDownloadQueue, _downloadArgs);
             if (downloadSuccessful)
             {
